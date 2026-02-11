@@ -6,12 +6,12 @@ from typing import Optional
 import dotenv
 from langgraph.graph import END, StateGraph
 
-from nodes.create_review_plan import create_review_plan
-from nodes.identify_violations import identify_violations
-from nodes.infer_context import infer_context
-from nodes.retrieve_clause_examples import retrieve_clause_examples
-from nodes.run_review_plan import run_review_plan
-from nodes.summarize_ambiguity import summarize_ambiguity
+from agents.create_review_plan import create_review_plan
+from agents.identify_violations import identify_violations
+from agents.infer_context import infer_context
+from agents.retrieve_clause_examples import retrieve_clause_examples
+from agents.run_review_plan import run_review_plan
+from agents.summarize_ambiguity import summarize_ambiguity
 from state import AgentState
 
 
