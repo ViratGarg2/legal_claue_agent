@@ -14,6 +14,8 @@ from tqdm import tqdm
 import json
 import dotenv
 
+from config import CLAUSE_INDEX_NAME, LEGAL_DOCS_INDEX_NAME
+
 dotenv.load_dotenv()
 
 # Pinecone and embedding imports
@@ -326,22 +328,6 @@ class PineconeDocumentIndexer:
             
             logger.info("Document indexing completed successfully!")
             
-            # Test search
-            logger.info("\n=== Testing Search ===")
-            test_queries = [
-                "investment restrictions",
-                "loan agreements", 
-                "capital contributions"
-            ]
-            
-            for query in test_queries:
-                results = self.search_documents(query, top_k=5)
-                logger.info(f"\nQuery: '{query}'")
-                for i, match in enumerate(results[:5]):
-                    logger.info(f"  {i+1}. Score: {match['score']:.4f}")
-                    logger.info(f"     Type: {match['metadata']['clause_type']}")
-                    logger.info(f"     Text: {match['metadata']['clause_text'][:100]}...")
-            
         except Exception as e:
             logger.error(f"Error in indexing process: {str(e)}")
             raise
@@ -351,6 +337,8 @@ def main():
     parser = argparse.ArgumentParser(description="Index legal documents and clause library into Pinecone")
     parser.add_argument("--index-legal-docs", action="store_true", help="Index legal_docs.csv")
     parser.add_argument("--index-clauses", action="store_true", help="Index clauses.json")
+    parser.add_argument("--test-query", action="append", default=[], help="Optional query to test the index (repeatable)")
+    parser.add_argument("--test-top-k", type=int, default=5, help="Top-K results for test queries")
     args = parser.parse_args()
 
     csv_path = "/Users/virat_garg/Documents/Research/Agents/legal_assistant/legal_docs.csv"
@@ -361,12 +349,26 @@ def main():
 
     try:
         if args.index_legal_docs:
-            indexer = PineconeDocumentIndexer(index_name="legal")
+            indexer = PineconeDocumentIndexer(index_name=LEGAL_DOCS_INDEX_NAME)
             indexer.run_indexing(csv_path)
 
         if args.index_clauses:
-            clause_indexer = PineconeDocumentIndexer(index_name="legal-clauses")
+            clause_indexer = PineconeDocumentIndexer(index_name=CLAUSE_INDEX_NAME)
             clause_indexer.index_clause_library(clauses_path)
+
+        if args.test_query:
+            test_indexer = PineconeDocumentIndexer(index_name=LEGAL_DOCS_INDEX_NAME)
+            logger.info("\n=== Testing Search ===")
+            for query in args.test_query:
+                results = test_indexer.search_documents(query, top_k=args.test_top_k)
+                logger.info(f"\nQuery: '{query}'")
+                for i, match in enumerate(results[:args.test_top_k]):
+                    logger.info(f"  {i+1}. Score: {match['score']:.4f}")
+                    metadata = match.get('metadata', {})
+                    clause_type = metadata.get('clause_type', metadata.get('clause_title', 'Unknown'))
+                    text_preview = metadata.get('clause_text', '')[:100]
+                    logger.info(f"     Type: {clause_type}")
+                    logger.info(f"     Text: {text_preview}...")
 
     except Exception as e:
         logger.error(f"Failed to complete indexing: {str(e)}")
