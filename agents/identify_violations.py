@@ -11,7 +11,7 @@ def identify_violations(state: AgentState) -> Dict[str, Any]:
     clause_examples = state.get("clause_examples", {})
     system_prompt = (
         "You are a legal compliance analyst. Identify which example clauses are violated by the contract. "
-        "Do not critique the clause wording. Instead, locate exact or paraphrased phrases in the contract "
+        "Do not critique the clause wording. Instead, locate exact phrases in the contract "
         "that conflict with the example clauses. Return strict JSON with key 'violations' as an array. "
         "Each item must include: clause_title, clause_text, contract_type, violating_phrases (array), "
         "violation_reason (string)."

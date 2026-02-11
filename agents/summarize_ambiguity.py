@@ -11,9 +11,11 @@ def summarize_ambiguity(state: AgentState) -> Dict[str, Any]:
     llm = get_llm()
 
     system_prompt = (
-        "You are a senior contract reviewer. Summarize clause violations and ambiguous phrases. "
+        "show that document has no ambigous terms or violations if violations and role reviews are empty and don't give any further informations.. "
+        "Else if violations or role reviews are present, You are a senior contract reviewer. Summarize clause violations and ambiguous phrases. "
         "Reference clause titles, quote or paraphrase the violating phrases, and explain why they are ambiguous. "
         "Provide a concise but detailed final summary."
+        
     )
 
     user_prompt = (

@@ -10,14 +10,13 @@ def create_review_plan(state: AgentState) -> Dict[str, Any]:
     system_prompt = (
         "You are a legal workflow planner. Create a role-based review plan focused on clause violations. "
         "Return strict JSON with key 'plan' as an array of objects containing role and focus. "
-        "Ensure roles include Employment Law Specialist, Compliance Officer, "
-        "Intellectual Property Counsel, and Financial Terms Analyst (mark focus as 'not applicable' if needed)."
+        "Make sure to assign specialised roles depending on the type of violation (e.g., assign to a data privacy expert if there are GDPR-related violations). "
     )
 
     user_prompt = (
         f"Contract type: {state.get('contract_type', '')}\n"
         f"Focus areas: {state.get('focus_areas', [])}\n"
-        f"Summary: {state.get('contract_summary', '')}"
+        f"Violations: {state.get('violations', [])}\n"
     )
 
     result = call_llm_json(llm, system_prompt, user_prompt)

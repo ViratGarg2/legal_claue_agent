@@ -6,6 +6,7 @@ from typing import Optional
 import dotenv
 from langgraph.graph import END, StateGraph
 
+from file_extractor import extract_text_from_file
 from agents.create_review_plan import create_review_plan
 from agents.identify_violations import identify_violations
 from agents.infer_context import infer_context
@@ -77,8 +78,7 @@ def main() -> None:
 
     args = parse_args()
     if args.contract_file:
-        with open(args.contract_file, "r", encoding="utf-8") as f:
-            contract_text = f.read()
+        contract_text = extract_text_from_file(args.contract_file)
     elif args.contract_text:
         contract_text = args.contract_text
     else:

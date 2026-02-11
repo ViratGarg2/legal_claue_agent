@@ -17,15 +17,17 @@ def run_review_plan(state: AgentState) -> Dict[str, Any]:
     for step in plan:
         role = step.get("role", "Reviewer")
         focus = step.get("focus", "")
+        if focus.lower() != "not applicable":
+            
 
-        system_prompt = (
+            system_prompt = (
             "You are acting as the specified legal reviewer. Validate the identified violations and surface "
             "ambiguous or risky phrases in the contract. Return strict JSON with key 'findings' as an array. "
             "Each finding must include: clause_title, ambiguous_phrases (array), reason (string), "
             "risk_level (low/medium/high), recommended_change."
         )
 
-        user_prompt = (
+            user_prompt = (
             f"Role: {role}\n"
             f"Focus: {focus}\n"
             f"Contract type: {state.get('contract_type', '')}\n"
@@ -34,8 +36,8 @@ def run_review_plan(state: AgentState) -> Dict[str, Any]:
             f"Contract text: {state.get('contract_text', '')}"
         )
 
-        result = call_llm_json(llm, system_prompt, user_prompt)
-        role_reviews.append({
+            result = call_llm_json(llm, system_prompt, user_prompt)
+            role_reviews.append({
             "role": role,
             "focus": focus,
             "findings": result.get("findings", []),
