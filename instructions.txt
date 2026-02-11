@@ -1,0 +1,2 @@
+inspiration github -> https://github.com/NirDiamant/GenAI_Agents/blob/main/all_agents_tutorials/ClauseAI.ipynb
+llama-text-embed-v2 for text embeddings and pinecone for storing text embeddings
